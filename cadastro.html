@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cadastrar — Portal Plantão Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --brand: rgb(136, 0, 0);
+  --brand-dark: rgb(102, 0, 0);
+  --brand-light: rgb(250, 230, 230);
+  --ink: #1A1714;
+  --ink-soft: #4A4542;
+  --ink-muted: #8A837E;
+  --surface: #FDFCFB;
+  --surface-2: #F5F2EF;
+  --border: rgba(26,23,20,0.10);
+  --border-strong: rgba(26,23,20,0.18);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow-lg: 0 8px 32px rgba(26,23,20,0.12), 0 2px 8px rgba(26,23,20,0.06);
+  --danger-bg: #FCEBEB;
+  --danger: #A32D2D;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif; background: var(--surface-2); color: var(--ink);
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.auth-card { width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: 36px 32px; }
+.logo-wrap { display: flex; align-items: center; gap: 10px; justify-content: center; margin-bottom: 24px; }
+.logo-icon { width: 36px; height: 36px; background: var(--brand); border-radius: 9px; }
+.logo-text { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: .02em; }
+.logo-text span { color: var(--brand); }
+h1 { font-family: 'Syne', sans-serif; font-size: 21px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+.subtitle { font-size: 13.5px; color: var(--ink-muted); text-align: center; margin-bottom: 26px; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 500; color: var(--ink-soft); margin-bottom: 6px; }
+.field input { width: 100%; padding: 11px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); background: var(--surface); outline: none; transition: border-color .15s, box-shadow .15s; }
+.field input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(136,0,0,.10); }
+.btn-primary { width: 100%; padding: 12px; background: var(--brand); border: none; border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; color: #fff; cursor: pointer; transition: background .15s; margin-top: 6px; }
+.btn-primary:hover { background: var(--brand-dark); }
+.btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+.alt-link { text-align: center; font-size: 13.5px; color: var(--ink-muted); margin-top: 20px; }
+.alt-link a { color: var(--brand); font-weight: 500; text-decoration: none; }
+.alt-link a:hover { text-decoration: underline; }
+.error-box { background: var(--danger-bg); color: var(--danger); font-size: 13px; padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 16px; display: none; }
+.error-box.visible { display: block; }
+</style>
+</head>
+<body>
+
+<div class="auth-card">
+  <div class="logo-wrap">
+    <div class="logo-icon"></div>
+    <span class="logo-text">PLANTÃO <span>CARD</span></span>
+  </div>
+  <h1>Criar conta</h1>
+  <p class="subtitle">Crie sua conta para acessar o portal</p>
+
+  <div class="error-box" id="error-box"></div>
+
+  <form id="register-form">
+    <div class="field">
+      <label for="name">Nome completo</label>
+      <input id="name" type="text" placeholder="Seu nome" required/>
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="voce@exemplo.com" required/>
+    </div>
+    <div class="field">
+      <label for="password">Senha</label>
+      <input id="password" type="password" placeholder="••••••••" minlength="6" required/>
+    </div>
+    <div class="field">
+      <label for="password2">Confirmar senha</label>
+      <input id="password2" type="password" placeholder="••••••••" minlength="6" required/>
+    </div>
+    <button class="btn-primary" type="submit" id="submit-btn">Criar conta</button>
+  </form>
+
+  <p class="alt-link">Já tem conta? <a href="login.html">Entrar</a></p>
+</div>
+
+<script>
+const API = (function() {
+  if (location.protocol === 'file:' || location.host.includes('5500')) return 'http://localhost:3000';
+  return '';
+})();
+
+// Se já estiver logado, manda direto pro painel
+if (localStorage.getItem('pc-token')) {
+  location.href = 'index.html';
+}
+
+const form = document.getElementById('register-form');
+const errorBox = document.getElementById('error-box');
+const submitBtn = document.getElementById('submit-btn');
+
+function showError(msg) {
+  errorBox.textContent = msg;
+  errorBox.classList.add('visible');
+}
+function hideError() {
+  errorBox.classList.remove('visible');
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  hideError();
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const password2 = document.getElementById('password2').value;
+
+  if (password !== password2) {
+    showError('As senhas não coincidem.');
+    return;
+  }
+  if (password.length < 6) {
+    showError('A senha deve ter pelo menos 6 caracteres.');
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Criando conta…';
+
+  try {
+    const res = await fetch(API + '/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showError(data.message || 'Não foi possível criar a conta.');
+      return;
+    }
+    localStorage.setItem('pc-token', data.token);
+    location.href = 'index.html';
+  } catch (err) {
+    showError('Não foi possível conectar ao servidor. Verifique se o backend está rodando.');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Criar conta';
+  }
+});
+</script>
+
+</body>
+</html>
